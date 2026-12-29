@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kategorienstapel</title>
+<meta name="description" content="Deutsche Kategorien für schnelle Wortspiele.">
+<meta name="theme-color" content="#0b3bff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2)}
+:root{--blue:#0b3bff;--deep:#0527b0;--black:#0a0a0a;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--black);color:var(--black);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+section{padding:28px max(5vw,16px);overflow-x:clip}
+section>*{max-width:900px;margin-inline:auto}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1.05;margin-block:0}
+h2{font-size:36px}h3{font-size:24px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:0;border-radius:10px;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+input{width:100%;height:50px;padding:0 14px;border-radius:10px;border:2px solid var(--black);background:var(--white);color:var(--black)}
+label{font-weight:600}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#spiel{background:var(--blue);color:var(--white);padding-top:18px;padding-bottom:34px}
+#spiel header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+h1{font-size:32px;display:flex;align-items:center;gap:10px}
+h1 svg{width:42px;height:44px;flex:none}
+#rest{white-space:nowrap}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 30px}
+#chips button{padding:0 14px;background:var(--deep);color:var(--white);font-weight:600}
+#chips button[aria-pressed=true]{background:var(--white);color:var(--black)}
+@media(max-width:600px){#chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding:4px max(5vw,16px)}#chips button{flex:none}}
+#stapel{position:relative;max-width:680px}
+#stapel::before,#stapel::after{content:"";position:absolute;inset:0;border-radius:22px;background:var(--black);transform:rotate(-3.2deg)}
+#stapel::after{background:var(--deep);transform:rotate(2.4deg)}
+#karte{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;width:100%;height:clamp(250px,44svh,400px);padding:20px 22px;border-radius:22px;background:var(--white);color:var(--black);text-align:start}
+#karte:focus-visible{outline-color:var(--black);outline-offset:-8px}
+#thema{color:var(--blue);font-weight:600;font-size:18px}
+#wort{font:700 56px/1.02 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-wrap:balance;display:block;width:100%}
+#knoepfe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;max-width:680px;margin-top:34px}
+#knoepfe button{min-height:58px;font-weight:600;font-size:18px}
+#zurueck{background:var(--deep);color:var(--white)}
+#weiter{background:var(--black);color:var(--white)}
+#info{min-height:24px;margin-top:12px;margin-bottom:0;max-width:680px}
+#installieren{background:var(--white);color:var(--black);font-weight:600;padding:0 20px}
+#installieren:not([hidden]){display:block}
+#info button{background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0 8px}
+</style>
+<section id="spiel">
+  <header><h1><svg viewBox="150 130 724 764" aria-hidden="true"><g transform="translate(512 512)"><rect x="-235" y="-310" width="470" height="620" rx="64" fill="#0a0a0a" transform="rotate(-17) translate(-46 6)"/><rect x="-235" y="-310" width="470" height="620" rx="64" fill="#0527b0" transform="rotate(-5) translate(-14 0)"/><g transform="rotate(8) translate(26 0)"><rect x="-235" y="-310" width="470" height="620" rx="64" fill="#fff"/><path fill="#0b3bff" d="M-140-190h92v148l118-148h112L42-20 192 190H80L-20 48l-28 34v108h-92z"/></g></g></svg>Kategorienstapel</h1><span id="rest"></span></header>
+  <div id="chips" role="group" aria-label="Themen auswählen"></div>
+  <div id="stapel">
+    <button id="karte" type="button">
+      <span id="thema"></span>
+      <span id="wort" aria-live="polite"></span>
+      <span>Tippen für die nächste Karte</span>
+    </button>
+  </div>
+  <div id="knoepfe"><button id="zurueck" type="button">Zurück</button><button id="weiter" type="button">Nächste Kategorie</button></div>
+  <p id="info" role="status"></p>
+  <button id="installieren" type="button" hidden>App installieren</button>
+</section>
+
+<style>
+#eigene{background:var(--white)}
+#form{display:grid;gap:6px;margin-top:16px}
+#form div{display:flex;gap:8px}
+#form button{flex:none;padding:0 20px;background:var(--blue);color:var(--white);font-weight:600}
+#liste{list-style:none;padding:0;margin-block:16px 0}
+#liste li{display:flex;gap:8px;align-items:center;border-top:1px solid #0a0a0a33}
+#liste button{background:none;padding:8px 0}
+#liste button:first-child{flex:1;text-align:start;font-weight:600;overflow-wrap:anywhere}
+#liste button:last-child{color:var(--blue);padding-inline:10px}
+#wo{margin-block:12px 0}
+</style>
+<section id="eigene">
+  <h2>Eigene Kategorien</h2>
+  <form id="form">
+    <label for="neu">Neue Kategorie</label>
+    <div><input id="neu" maxlength="60" autocomplete="off" placeholder="z. B. Dinge in unserem Garten"><button>Hinzufügen</button></div>
+  </form>
+  <ul id="liste"></ul>
+  <p id="wo"></p>
+</section>
+
+<style>
+#alle{background:var(--black);color:var(--white);padding-bottom:48px}
+#alle label{display:block;margin-block:16px 6px}
+#alle input{border-color:var(--white)}
+#treffer{columns:2 300px;column-gap:32px;margin-top:22px}
+#treffer h3{margin:0 0 6px;break-after:avoid}
+#treffer div{margin-bottom:24px}
+#treffer button{display:block;width:100%;text-align:start;background:none;border-radius:0;border-top:1px solid #ffffff3d;padding:8px 0}
+#treffer button.weg{color:#ffffffa6}
+#treffer button.weg::after{content:" (gespielt)"}
+#neumischen{background:var(--blue);color:var(--white);font-weight:600;padding:0 20px;display:block;margin:8px auto 0}
+</style>
+<section id="alle">
+  <h2>Alle Kategorien</h2>
+  <label for="suche">Suchen</label>
+  <input id="suche" type="search" autocomplete="off" placeholder="z. B. Tiere">
+  <div id="treffer"></div>
+  <button id="neumischen" type="button">Gespielte zurück in den Stapel</button>
+</section>
+
+<script>
+{
+const D={
+'Zuhause':`Dinge im Badezimmer|Was in der Küchenschublade liegt|Dinge auf dem Dachboden|Was man ständig sucht|Dinge mit Stecker|Was im Keller steht|Dinge, die man putzen muss|Dinge aus Holz|Dinge aus Glas|Was im Werkzeugkasten liegt|Was in der Handtasche steckt|Geräusche im Haus|Dinge, die man verleiht|Was auf dem Schreibtisch liegt|Dinge, die schnell kaputtgehen|Was man im Baumarkt kauft|Dinge, die man stapeln kann|Was im Kinderzimmer herumliegt|Dinge, die man faltet|Was im Garten steht|Dinge, die rund sind|Was man beim Umzug braucht|Dinge mit Knöpfen|Was unter dem Sofa liegt`,
+'Essen und Trinken':`Pizzabeläge|Was aufs Brot kommt|Suppen und Eintöpfe|Eissorten|Gewürze und Kräuter|Was auf den Grill kommt|Süßigkeiten|Typisch deutsches Essen|Italienisches Essen|Kuchen und Torten|Was in den Salat kommt|Getränke ohne Alkohol|Cocktails und Longdrinks|Essen, das man mit den Fingern isst|Essen auf dem Weihnachtsmarkt|Was im Kühlschrank vergessen wird|Was es zum Frühstück gibt|Obst und Beeren|Essen, das rot ist|Was knusprig ist|Was Oma kocht|Snacks für den Filmabend|Was in Dosen steckt|Essen, das Kinder nicht mögen`,
+'Unterwegs':`Städte in Deutschland|Hauptstädte|Inseln|Flüsse|Urlaubsländer|Was in den Koffer kommt|Dinge am Strand|Dinge am Flughafen|Was man aus dem Zugfenster sieht|Automarken|Teile am Auto|Was im Handschuhfach liegt|Dinge auf dem Campingplatz|Sehenswürdigkeiten|Was man im Stau macht|Sprachen|Fortbewegungsmittel|Souvenirs|Geschäfte in der Innenstadt|Dinge im Hotelzimmer|Städte in Europa|Was man beim Wandern braucht|Was auf Schildern steht|Dinge an einer Tankstelle`,
+'Natur und Tiere':`Tiere auf dem Bauernhof|Tiere im Wald|Tiere im Wasser|Vögel|Insekten und Krabbeltiere|Hunderassen|Bäume und Sträucher|Blumen|Tiere mit Fell|Tiere, die kleiner als eine Maus sind|Tiere in Afrika|Was auf dem Waldboden liegt|Wörter fürs Wetter|Was man am Himmel sieht|Gemüse|Was zum Winter gehört|Dinge, die nass sind|Was zum Sommer gehört|Dinge, die gut riechen|Dinge, die wachsen|Haustiere|Tiere, vor denen man Angst hat|Was man im Garten macht|Tiere, die schnell sind`,
+'Menschen':`Berufe|Frauennamen|Männernamen|Körperteile|Komplimente|Ausreden|Charaktereigenschaften|Gefühle|Kosenamen|Sätze, die Eltern sagen|Nachnamen|Kleidungsstücke|Dinge, die Kinder lieben|Wovon Opa erzählt|Hobbys|Berufe, bei denen man früh aufsteht|Namen für Haustiere|Was man im Büro hört|Gründe fürs Zuspätkommen|Dinge, die peinlich sind|Was man in der Schule braucht|Themen beim ersten Date|Was an Nachbarn nervt|Berühmte Vornamen`,
+'Freizeit':`Sportarten|Bands und Musiker|Schlagerstars|Filme|Serien|Zeichentrickfiguren|Brett- und Kartenspiele|Musikinstrumente|Bücher|Helden und Bösewichte|Olympische Disziplinen|Fußballvereine|Videospiele|Dinge im Fitnessstudio|Dinge im Schwimmbad|Fernsehsendungen|Tänze und Tanzschritte|Märchenfiguren|Apps auf dem Handy|Prominente|Spielzeug|Dinge im Kino|Lieder zum Mitsingen|Was man bei Regen macht`,
+'Feste und Partys':`Was aufs Buffet gehört|Geburtstagsgeschenke|Partyspiele|Dinge auf der Kirmes|Kostüme für Karneval|Dinge auf einer Hochzeit|Was zu Silvester gehört|Was zu Weihnachten gehört|Was zu Ostern gehört|Partykracher|Getränke an der Theke|Trinksprüche|Dinge auf einem Festival|Was zum Kindergeburtstag gehört|Dinge, die laut sind|Was am Morgen danach hilft|Dekoration|Dinge im Festzelt|Vorsätze fürs neue Jahr|Gründe zum Feiern|Was im Adventskalender steckt|Mitbringsel für Gastgeber|Halloween-Kostüme|Was auf der Tanzfläche passiert`,
+'Knifflig':`Dinge, die man nicht sehen kann|Dinge, die es früher gab|Dinge, die kleiner als eine Münze sind|Dinge, die man nur einmal macht|Dinge mit Löchern|Dinge, die man nicht kaufen kann|Dinge, die es paarweise gibt|Adjektive für Käse|Dinge, die ticken oder piepen|Was ein Pirat braucht|Was man auf dem Mond bräuchte|Was man im Dunkeln macht|Dinge mit Rädern|Zusammengesetzte Wörter mit „Haus“|Wörter mit drei Silben|Dinge, die teurer werden|Was man verlieren kann|Was man zählen kann|Erfindungen|Dinge, die man zerreißen kann|Dinge, die schwerer als ein Auto sind|Fremdwörter|Dinge, die sich drehen|Was Außerirdische seltsam fänden`
+};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const fest=Object.entries(D).flatMap(([k,v])=>v.split('|').map(t=>({t,k})));
+const KEY='kategorienstapel';
+let st={sel:[],seen:[],hist:[],cur:null,own:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in st)if(s[k]!=null)st[k]=s[k]}catch(e){}
+let db=null,timer;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const alle=()=>[...fest,...st.own.map(o=>({t:o.t,k:'Eigene'}))];
+const pool=()=>alle().filter(x=>!st.sel.length||st.sel.includes(x.k));
+
+function info(text,label,fn){
+  clearTimeout(timer);$('info').textContent=text;
+  if(label){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{info('');fn()};$('info').append(b)}
+  if(text)timer=setTimeout(()=>$('info').textContent='',7000);
+}
+// Schrift so groß wie möglich, ohne dass ein Wort oder die Karte überläuft
+function passt(){
+  const w=$('wort'),k=$('karte');let s=76;
+  do w.style.fontSize=(s-=2)+'px';while(s>22&&(w.scrollWidth>w.clientWidth||k.scrollHeight>k.clientHeight));
+}
+function zeigen(dir){
+  const c=st.cur;if(!c)return;
+  $('thema').textContent=c.k;$('wort').textContent=c.t;
+  passt();
+  if(dir&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    $('karte').animate([{transform:`translateX(${dir*60}px) rotate(${dir*5}deg)`,opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});
+  stand();
+}
+function stand(){
+  const p=pool(),r=p.filter(x=>!st.seen.includes(x.t)).length;
+  $('rest').textContent=`Noch ${r} von ${p.length}`;
+  $('zurueck').disabled=!st.hist.length;
+  save();
+}
+function legen(x,dir){
+  if(st.cur&&st.cur.t!==x.t){st.hist.push(st.cur);st.hist=st.hist.slice(-50)}
+  st.cur=x;if(!st.seen.includes(x.t))st.seen.push(x.t);
+  zeigen(dir);liste();
+}
+function weiter(){
+  const p=pool();let r=p.filter(x=>!st.seen.includes(x.t));
+  if(!r.length){
+    st.seen=st.seen.filter(t=>!p.some(x=>x.t===t));
+    r=p.filter(x=>x.t!==st.cur?.t);if(!r.length)r=p;
+    info('Alle Karten waren dran. Der Stapel ist neu gemischt.');
+  }
+  legen(r[Math.floor(Math.random()*r.length)],1);
+}
+function zurueck(){if(st.hist.length){st.cur=st.hist.pop();zeigen(-1)}}
+
+function chips(){
+  if(!st.own.length)st.sel=st.sel.filter(k=>k!=='Eigene');
+  const ks=['Alle',...Object.keys(D),...(st.own.length?['Eigene']:[])];
+  $('chips').innerHTML=ks.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k==='Alle'?!st.sel.length:st.sel.includes(k)}">${k}</button>`).join('');
+}
+$('chips').onclick=e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  st.sel=k==='Alle'?[]:st.sel.includes(k)?st.sel.filter(x=>x!==k):[...st.sel,k];
+  chips();$('chips').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true});
+  if(st.sel.length&&!st.sel.includes(st.cur?.k))weiter();else stand();
+};
+
+function liste(){
+  const q=$('suche').value.trim().toLowerCase(),g={};
+  for(const x of alle())if((x.t+' '+x.k).toLowerCase().includes(q))(g[x.k]??=[]).push(x);
+  $('treffer').innerHTML=Object.entries(g).map(([k,v])=>`<div><h3>${k}</h3>${v.map(x=>`<button type="button" class="${st.seen.includes(x.t)?'weg':''}" data-k="${k}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}</div>`).join('')||'Nichts gefunden.';
+}
+function eigene(){
+  $('liste').innerHTML=st.own.map(o=>`<li><button type="button" data-t="${esc(o.t)}">${esc(o.t)}</button><button type="button" data-id="${esc(o.id)}" aria-label="${esc(o.t)} löschen">Löschen</button></li>`).join('');
+  chips();liste();stand();
+}
+function spielen(t,k){legen({t,k},1);$('spiel').scrollIntoView({block:'start'})}
+$('treffer').onclick=e=>{const d=e.target.dataset;if(d.t)spielen(d.t,d.k)};
+$('suche').oninput=liste;
+
+const wo=t=>$('wo').textContent=t;
+async function hoch(o){
+  if(!db)return;
+  try{await db.doc('eigene/'+o.id).set({t:o.t,at:o.at});o.p=0;save()}
+  catch(e){wo('Diese Kategorie ist nur auf diesem Gerät gespeichert.')}
+}
+function rein(o){o.p=1;st.own.push(o);eigene();hoch(o)}
+$('form').onsubmit=e=>{
+  e.preventDefault();const t=$('neu').value.trim();if(!t)return;
+  if(alle().some(x=>x.t.toLowerCase()===t.toLowerCase()))return wo('Diese Kategorie gibt es schon.');
+  $('neu').value='';wo('');
+  rein({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t,at:Date.now()});
+};
+$('liste').onclick=async e=>{
+  const d=e.target.dataset;if(d.t)return spielen(d.t,'Eigene');
+  const o=st.own.find(x=>x.id===d.id);if(!o)return;
+  st.own=st.own.filter(x=>x!==o);eigene();
+  $('wo').textContent=`„${o.t}“ gelöscht. `;
+  const b=document.createElement('button');b.type='button';b.textContent='Rückgängig';b.style.cssText='background:none;color:var(--blue);font-weight:600;text-decoration:underline';
+  b.onclick=()=>{wo('');rein(o)};$('wo').append(b);
+  if(db&&!o.p)try{await db.doc('eigene/'+o.id).delete()}catch(x){st.own.push(o);eigene();wo('Löschen hat nicht geklappt. Bitte noch einmal versuchen.')}
+};
+$('karte').onclick=$('weiter').onclick=weiter;
+$('zurueck').onclick=zurueck;
+$('neumischen').onclick=()=>{st.seen=st.cur?[st.cur.t]:[];liste();stand();info('Alle Karten sind wieder im Stapel.');$('spiel').scrollIntoView({block:'start'})};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')weiter();if(e.key==='ArrowLeft')zurueck()});
+
+let frage;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;$('installieren').hidden=false});
+addEventListener('appinstalled',()=>$('installieren').hidden=true);
+$('installieren').onclick=async()=>{frage.prompt();await frage.userChoice;$('installieren').hidden=true};
+navigator.serviceWorker?.register('sw.js');
+addEventListener('resize',passt);document.fonts?.ready.then(passt);
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({neu:$('neu').value,suche:$('suche').value}));
+const start=d=>{if(d?.neu)$('neu').value=d.neu;if(d?.suche){$('suche').value=d.suche;liste()}};
+eigene();
+if(st.cur)zeigen();else weiter();
+hot?.ready?hot.ready(start):start(hot?.data);
+
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){}
+  if(!db)return wo('Eigene Kategorien werden auf diesem Gerät gespeichert.');
+  db.collection('eigene').onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    const neu=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>typeof x.t==='string').map(x=>({id:x.id,t:x.t.slice(0,60),at:+x.at||0,p:0}));
+    const ids=new Set(neu.map(x=>x.id));
+    st.own=[...neu,...st.own.filter(o=>o.p&&!ids.has(o.id))].sort((a,b)=>a.at-b.at);
+    eigene();
+  },()=>wo('Gespeicherte Kategorien sind gerade nicht erreichbar.'));
+  st.own.filter(o=>o.p).forEach(hoch);
+})();
+}
+</script>
+</body>
+</html>

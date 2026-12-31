@@ -1,5 +1,5 @@
 // Bei jeder Änderung an der App die Nummer erhöhen
-const V='kategorienstapel-1';
+const V='kategorienstapel-2';
 const F=['./','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','barlow-latin-400-normal.woff2','barlow-latin-600-normal.woff2','barlow-condensed-latin-700-normal.woff2'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kategorienstapel-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));

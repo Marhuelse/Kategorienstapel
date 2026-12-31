@@ -234,6 +234,18 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;$('install
 addEventListener('appinstalled',()=>$('installieren').hidden=true);
 $('installieren').onclick=async()=>{frage.prompt();await frage.userChoice;$('installieren').hidden=true};
 navigator.serviceWorker?.register('sw.js');
+// Bildschirm anlassen, solange die App im Vordergrund ist. Beim Wegwechseln gibt das Handy die Sperre frei,
+// deshalb beim Zurückkommen und bei jedem Tippen neu anfordern
+let wach=null,fragtWach=false;
+async function wachhalten(){
+  if(wach||fragtWach||document.hidden||!navigator.wakeLock)return;
+  fragtWach=true;
+  try{wach=await navigator.wakeLock.request('screen');wach.addEventListener('release',()=>wach=null)}catch(e){}
+  fragtWach=false;
+}
+document.addEventListener('visibilitychange',wachhalten);
+addEventListener('click',wachhalten);
+wachhalten();
 addEventListener('resize',passt);document.fonts?.ready.then(passt);
 
 const hot=window.claude?.hot;
